@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Гайд №3 — кнопка «Оплатить» + билет + сохранение PNG/TXT</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --card: #111a2e;
+        --text: #e8eefc;
+        --muted: #a9b7df;
+        --border: #223054;
+        --accent: #6aa7ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      .wrap {
+        width: min(980px, 100%);
+        margin: 0 auto;
+        padding: 28px 16px 60px;
+      }
+
+      .top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .link {
+        color: var(--accent);
+        text-decoration: none;
+        border-bottom: 1px dashed color-mix(in oklab, var(--accent) 65%, transparent 35%);
+      }
+
+      .card {
+        background: color-mix(in oklab, var(--card) 92%, black 8%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        margin: 12px 0;
+      }
+
+      h2 {
+        margin: 0 0 10px;
+        font-size: 16px;
+      }
+
+      h3 {
+        margin: 14px 0 8px;
+        font-size: 14px;
+      }
+
+      p {
+        margin: 10px 0;
+      }
+
+      ul,
+      ol {
+        margin: 8px 0 0;
+        padding-left: 20px;
+      }
+
+      li {
+        margin: 6px 0;
+      }
+
+      code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+
+      pre {
+        margin: 10px 0;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: auto;
+        background: rgba(9, 14, 28, 0.55);
+        color: var(--text);
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(106, 167, 255, 0.1);
+        font-size: 12px;
+        margin-left: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top">
+        <h1>Гайд №3: «Оплатить» → билет → сохранить PNG/TXT</h1>
+        <div class="muted">
+          
+          <span class="tag">улучшение №3</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>0) Что именно делаем</h2>
+        <ul>
+          <li>Добавляем кнопку <b>«Оплатить»</b> в блоке “Итог”.</li>
+          <li>После нажатия появляется <b>красивый билет</b> с текущими данными (маршрут, дата, вагон, услуги, расстояние, цена).</li>
+          <li>Рядом с билетом кнопки: <b>«Сохранить как PNG»</b> и <b>«Сохранить как TXT»</b>.</li>
+        </ul>
+        <p class="muted">
+          Важно: это учебная “оплата” (без реальных платежей). Мы просто собираем данные формы и показываем “билет”.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>1) HTML: кнопка «Оплатить» + секция билета</h2>
+        <h3>1.1. Кнопка в блоке summary</h3>
+        <p class="muted">
+          Найди в <code>index.html</code> блок <code>&lt;div class="card summary"&gt;</code> и добавь внизу кнопку
+          <code>id="payBtn"</code> и место для ошибки <code>id="payError"</code>.
+        </p>
+        <pre><code>&lt;div class="actionsRow" style="margin-top: 10px"&gt;
+  &lt;button id="payBtn" class="btn btnPrimary" type="button"&gt;Оплатить&lt;/button&gt;
+  &lt;span class="dateValue"&gt;После оплаты появится билет&lt;/span&gt;
+&lt;/div&gt;
+&lt;div id="payError" class="errText"&gt;Заполни “Откуда”, “Куда” и выбери дату.&lt;/div&gt;</code></pre>
+
+        <h3>1.2. Секция билета (скрыта до оплаты)</h3>
+        <p class="muted">
+          Ниже summary добавь блок <code>id="ticketSection"</code> с <code>hidden</code>. Внутри — “билет” и кнопки
+          сохранения.
+        </p>
+        <pre><code>&lt;div id="ticketSection" class="card" hidden&gt;
+  &lt;div class="actionsRow"&gt;
+    &lt;div&gt;
+      &lt;div class="ticketTitle"&gt;Ваш билет&lt;/div&gt;
+      &lt;div class="ticketId" id="ticketId"&gt;—&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="dateValue" id="ticketPaidAt"&gt;—&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class="ticketWrap" style="margin-top: 12px"&gt;
+    &lt;div class="ticket" id="ticketNode"&gt;
+      &lt;!-- поля билета --&gt;
+      &lt;div id="tRoute"&gt;—&lt;/div&gt;
+      &lt;div id="tDate"&gt;—&lt;/div&gt;
+      &lt;div id="tWagon"&gt;—&lt;/div&gt;
+      &lt;div id="tDistance"&gt;—&lt;/div&gt;
+      &lt;div id="tPrice"&gt;—&lt;/div&gt;
+      &lt;div id="tServices"&gt;—&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class="sideBtns"&gt;
+      &lt;button id="savePngBtn" class="btn btnSmall" type="button"&gt;Сохранить как PNG&lt;/button&gt;
+      &lt;button id="saveTxtBtn" class="btn btnSmall" type="button"&gt;Сохранить как TXT&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        <p class="muted">
+          В готовом <code>index.html</code> билет оформлен красивее (grid, “QR” блок и т.п.). Можно копировать целиком оттуда.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>2) CSS: стили кнопки, ошибки и билета</h2>
+        <p class="muted">
+          Вставь стили в <code>&lt;style&gt;</code> в <code>index.html</code>. Минимум — классы
+          <code>.btnPrimary</code>, <code>.errText</code>, <code>.ticket</code>, <code>.ticketWrap</code>, <code>.sideBtns</code>.
+        </p>
+        <p class="muted">Проще всего: скопировать эти блоки из готового <code>index.html</code> (улучшение №3 уже добавлено).</p>
+      </div>
+
+      <div class="card">
+        <h2>3) JS: логика «Оплатить» и сохранение</h2>
+        <h3>3.1. Добавь элементы новые элементы из структуры/h3>
+
+
+        <h3>3.2. Хелперы: скачать файл, сгенерировать номер билета</h3>
+        <pre><code>function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function makeTicketId() {
+  const dt = new Date();
+  const yyyy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getDate()).padStart(2, "0");
+  const rnd = Math.floor(1000 + Math.random() * 9000);
+  return `ITM-${yyyy}${mm}${dd}-${rnd}`;
+}</code></pre>
+
+        <h3>3.3. Собрать данные билета из формы</h3>
+        <p class="muted">
+          Функция должна брать текущие значения формы и рассчитывать цену так же, как в update().
+        </p>
+        <pre><code>function collectTicketData() {
+  // from/to/date, distance, services, wagon, price
+  // return { ticketId, paidAt, route, date, wagon, distance, services, price }
+}</code></pre>
+        
+
+        <h3>3.4. Показать билет (заполнить поля и снять hidden)</h3>
+        <pre><code>function showTicket(data) {
+  els.ticketSection.hidden = false;
+  els.ticketId.textContent = data.ticketId;
+  els.ticketPaidAt.textContent = `Оплачено: ${data.paidAt}`;
+  els.tRoute.textContent = data.route;
+  els.tDate.textContent = data.date;
+  els.tWagon.textContent = data.wagon;
+  els.tDistance.textContent = data.distance;
+  els.tPrice.textContent = data.price;
+  els.tServices.textContent = data.services;
+}</code></pre>
+
+        <h3>3.5. Обработчик «Оплатить» (валидация)</h3>
+        <p class="muted">
+          Минимальная проверка: “Откуда”, “Куда”, дата — должны быть заполнены. Если нет — показать текст ошибки.
+        </p>
+        <pre><code>els.payBtn.addEventListener("click", () =&gt; {
+  const from = els.fromCity.value.trim();
+  const to = els.toCity.value.trim();
+  const dateIso = els.tripDate.value;
+
+  if (!from || !to || !dateIso) {
+    els.payError.classList.add("show");
+    return;
+  }
+
+  const data = collectTicketData();
+  showTicket(data);
+});</code></pre>
+
+        <h3>3.6. Сохранение TXT</h3>
+        <p class="muted">Делаем текст, кладём в Blob и скачиваем.</p>
+        <pre><code>function buildTicketText(data) {
+  return [
+    `БИЛЕТ ${data.ticketId}`,
+    `Оплачено: ${data.paidAt}`,
+    ``,
+    `Маршрут: ${data.route}`,
+    `Дата: ${data.date}`,
+    `Тип вагона: ${data.wagon}`,
+    `Расстояние: ${data.distance}`,
+    `Услуги: ${data.services}`,
+    `Стоимость: ${data.price}`,
+  ].join("\\n");
+}
+
+els.saveTxtBtn.addEventListener("click", () =&gt; {
+  const data = collectTicketData();
+  const text = buildTicketText(data);
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  downloadBlob(blob, `${data.ticketId}.txt`);
+});</code></pre>
+
+        <h3>3.7. Сохранение PNG (рисуем билет на Canvas)</h3>
+        <p class="muted">
+          Чтобы сохранить “как картинку” без библиотек, рисуем билет на <code>&lt;canvas&gt;</code> (фон, рамка, тексты) и
+          скачиваем PNG через <code>toBlob()</code>.
+        </p>
+        
+        <pre><code>function renderTicketToCanvas(data) {
+  const w = 1100;
+  const h = 620;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  // background
+  ctx.fillStyle = "#0b1220";
+  ctx.fillRect(0, 0, w, h);
+
+  // card
+  const x = 50;
+  const y = 50;
+  const cw = w - 100;
+  const ch = h - 100;
+  const r = 22;
+  ctx.fillStyle = "rgba(17, 26, 46, 0.95)";
+  ctx.strokeStyle = "rgba(106, 167, 255, 0.55)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + cw, y, x + cw, y + ch, r);
+  ctx.arcTo(x + cw, y + ch, x, y + ch, r);
+  ctx.arcTo(x, y + ch, x, y, r);
+  ctx.arcTo(x, y, x + cw, y, r);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // subtle stripes
+  ctx.save();
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = "#e8eefc";
+  for (let i = -ch; i &lt; cw; i += 18) {
+    ctx.fillRect(x + i, y + 80, 10, ch - 140);
+  }
+  ctx.restore();
+
+  // text
+  const pad = 34;
+  let ty = y + pad + 6;
+
+  ctx.fillStyle = "#a9b7df";
+  ctx.font = "600 22px system-ui, Segoe UI, Arial";
+  ctx.fillText("Электронный билет", x + pad, ty);
+  ty += 34;
+
+  ctx.fillStyle = "#e8eefc";
+  ctx.font = "800 34px system-ui, Segoe UI, Arial";
+  ctx.fillText(data.ticketId, x + pad, ty);
+
+  ctx.fillStyle = "#a9b7df";
+  ctx.font = "500 18px system-ui, Segoe UI, Arial";
+  const paidAtWidth = ctx.measureText(data.paidAt).width;
+  ctx.fillText(data.paidAt, x + cw - pad - paidAtWidth, y + pad + 36);
+
+  // route
+  ty += 44;
+  ctx.fillStyle = "#e8eefc";
+  ctx.font = "800 30px system-ui, Segoe UI, Arial";
+  ctx.fillText(data.route, x + pad, ty);
+
+  // fields
+  const boxY = ty + 26;
+  const boxX = x + pad;
+  const boxW = cw - pad * 2 - 160;
+  const boxH = ch - (boxY - y) - pad;
+
+  // QR block
+  const qx = x + cw - pad - 120;
+  const qy = boxY;
+  ctx.strokeStyle = "rgba(34, 48, 84, 1)";
+  ctx.fillStyle = "rgba(9, 14, 28, 0.55)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(qx, qy, 120, 120, 18);
+  ctx.fill();
+  ctx.stroke();
+  ctx.save();
+  ctx.globalAlpha = 0.25;
+  ctx.fillStyle = "#e8eefc";
+  for (let i = 0; i &lt; 12; i++) {
+    ctx.fillRect(qx + 14 + i * 8, qy + 14, 3, 92);
+  }
+  ctx.restore();
+  ctx.fillStyle = "#a9b7df";
+  ctx.font = "700 16px system-ui, Segoe UI, Arial";
+  ctx.fillText("QR", qx + 48, qy + 72);
+
+  function drawKV(k, v, col, row) {
+    const cols = 2;
+    const gap = 16;
+    const cellW = (boxW - gap) / cols;
+    const cellH = 92;
+    const cx = boxX + col * (cellW + gap);
+    const cy = boxY + row * (cellH + gap);
+
+    ctx.fillStyle = "rgba(9, 14, 28, 0.45)";
+    ctx.strokeStyle = "rgba(34, 48, 84, 1)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(cx, cy, cellW, cellH, 18);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#a9b7df";
+    ctx.font = "600 16px system-ui, Segoe UI, Arial";
+    ctx.fillText(k, cx + 18, cy + 30);
+
+    ctx.fillStyle = "#e8eefc";
+    ctx.font = "800 20px system-ui, Segoe UI, Arial";
+    ctx.fillText(v, cx + 18, cy + 62);
+  }
+
+  drawKV("Дата", data.date, 0, 0);
+  drawKV("Тип вагона", data.wagon, 1, 0);
+  drawKV("Расстояние", data.distance, 0, 1);
+  drawKV("Стоимость", data.price, 1, 1);
+
+  // services full width
+  const sx = boxX;
+  const sy = boxY + (92 + 16) * 2;
+  const sw = boxW;
+  const sh = Math.max(96, boxH - (92 + 16) * 2);
+  ctx.fillStyle = "rgba(9, 14, 28, 0.45)";
+  ctx.strokeStyle = "rgba(34, 48, 84, 1)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(sx, sy, sw, sh, 18);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#a9b7df";
+  ctx.font = "600 16px system-ui, Segoe UI, Arial";
+  ctx.fillText("Услуги", sx + 18, sy + 30);
+  ctx.fillStyle = "#e8eefc";
+  ctx.font = "700 18px system-ui, Segoe UI, Arial";
+
+  // wrap services text
+  const maxWidth = sw - 36;
+  const words = String(data.services || "—").split(" ");
+  let line = "";
+  let yy = sy + 60;
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width &gt; maxWidth) {
+      ctx.fillText(line, sx + 18, yy);
+      line = word;
+      yy += 26;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, sx + 18, yy);
+
+  return canvas;
+}
+
+els.savePngBtn.addEventListener("click", () =&gt; {
+  const data = collectTicketData();
+  const canvas = renderTicketToCanvas(data);
+  canvas.toBlob((blob) =&gt; {
+    if (!blob) return;
+    downloadBlob(blob, `${data.ticketId}.png`);
+  }, "image/png");
+});</code></pre>
+        <p class="muted">
+          В готовом <code>index.html</code> canvas-рендер уже сделан “красиво” (карточка, поля, псевдо‑QR).
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>4) Проверка</h2>
+        <ul>
+          <li>Заполни “Откуда”, “Куда”, выбери дату → нажми “Оплатить” → появляется билет.</li>
+          <li>Нажми “Сохранить как TXT” → скачивается файл <code>ITM-YYYYMMDD-XXXX.txt</code>.</li>
+          <li>Нажми “Сохранить как PNG” → скачивается картинка билета.</li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>
